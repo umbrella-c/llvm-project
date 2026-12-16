@@ -41,10 +41,9 @@
 #include <unistd.h>
 #endif
 
+using namespace llvm;
 
 #ifdef LLVM_ON_VALI
-
-using namespace llvm;
 
 ListeningSocket::ListeningSocket(int SocketFD, StringRef SocketPath,
                                  int PipeFD[2])

@@ -6,9 +6,9 @@ license: LGPL
 homepage: www.mollenos.com
 
 platforms:
-  - name: vali
+  - name: linux
+    target: vali
     toolchain: vali/clang-cc=devel
-    architectures: [amd64, i386]
 
 environment:
   host:
@@ -25,72 +25,77 @@ environment:
 
 recipes:
   - name: llvm-runtimes
-    path: runtimes
+    source:
+      type: path
+      path: /
     toolchain: platform
     steps:
-    - name: config
-      type: generate
-      system: cmake
-      arguments:
-        - -G
-        - '"Unix Makefiles"'
-        - -DLLVM_ENABLE_RUNTIMES='compiler-rt;libunwind;libcxxabi;libcxx;'
-        - -DCMAKE_BUILD_TYPE=Release
-        - -DLLVM_INCLUDE_TESTS=OFF
-        - -DLLVM_DEFAULT_TARGET_TRIPLE=$[[ CHEF_TARGET_ARCHITECTURE ]]-uml-vali
-        - -DLLVM_ENABLE_LLD=ON
-        - -DLLVM_ENABLE_LIBCXX=ON
-        - -DLIBCXXABI_USE_LLVM_UNWINDER=ON
-        - -DLIBCXX_CXX_ABI='libcxxabi'
-        - -DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON
-        - -DCMAKE_TOOLCHAIN_FILE=$[[ PROJECT_PATH ]]/chef/vali.cmake
-        - -DRUNTIMES_CMAKE_ARGS=-DCMAKE_TOOLCHAIN_FILE=$[[ PROJECT_PATH ]]/chef/vali.cmake
-      env:
-        VALICC: $[[ TOOLCHAIN_PREFIX ]]/usr/local
-        VALI_ARCH: $[[ CHEF_TARGET_ARCHITECTURE ]]
-        VALI_SDK_PATH: $[[ BUILD_INGREDIENTS_PREFIX ]]
-        LIBCXX_BOOTSTRAP: true
-    - name: build runtimes
+    - name: build
       type: build
-      depends: [config]
-      system: make
-      arguments: [cxx, cxxabi, unwind, compiler-rt]
+      source-dir: runtimes
+      system: cmake
       env:
-        VALICC: $[[ TOOLCHAIN_PREFIX ]]/usr/local
+        VALICC: $[[ TOOLCHAIN_PREFIX ]]
         VALI_ARCH: $[[ CHEF_TARGET_ARCHITECTURE ]]
         VALI_SDK_PATH: $[[ BUILD_INGREDIENTS_PREFIX ]]
         LIBCXX_BOOTSTRAP: true
+      configure:
+        arguments:
+          - -G
+          - '"Unix Makefiles"'
+          - -DLLVM_ENABLE_RUNTIMES='compiler-rt;libunwind;libcxxabi;libcxx;'
+          - -DCMAKE_BUILD_TYPE=Release
+          - -DLLVM_INCLUDE_TESTS=OFF
+          - -DLLVM_DEFAULT_TARGET_TRIPLE=$[[ CHEF_TARGET_ARCHITECTURE ]]-uml-vali
+          - -DLLVM_ENABLE_LLD=ON
+          - -DLLVM_ENABLE_LIBCXX=ON
+          - -DLIBCXXABI_USE_LLVM_UNWINDER=ON
+          - -DLIBCXX_CXX_ABI='libcxxabi'
+          - -DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON
+          - -DCMAKE_TOOLCHAIN_FILE=$[[ PROJECT_PATH ]]/chef/vali.cmake
+          - -DCMAKE_C_FLAGS="--sysroot=$[[ BUILD_INGREDIENTS_PREFIX ]]"
+          - -DCMAKE_CXX_FLAGS="--sysroot=$[[ BUILD_INGREDIENTS_PREFIX ]] -nostdlib++"
+          - -DCMAKE_ASM_FLAGS="--sysroot=$[[ BUILD_INGREDIENTS_PREFIX ]]"
+          - -DRUNTIMES_CMAKE_ARGS=-DCMAKE_TOOLCHAIN_FILE=$[[ PROJECT_PATH ]]/chef/vali.cmake
+        env:
+          VALICC: $[[ TOOLCHAIN_PREFIX ]]
+          VALI_ARCH: $[[ CHEF_TARGET_ARCHITECTURE ]]
+          VALI_SDK_PATH: $[[ BUILD_INGREDIENTS_PREFIX ]]
+          LIBCXX_BOOTSTRAP: true
   - name: llvm-projects
-    path: llvm
+    source:
+      type: path
+      path: /
     toolchain: platform
     steps:
-    - name: config
-      type: generate
-      system: cmake
-      arguments:
-        - -G
-        - '"Unix Makefiles"'
-        - -DCMAKE_BUILD_TYPE=Release
-        - -DLLVM_INCLUDE_TESTS=OFF
-        - -DLLVM_INCLUDE_EXAMPLES=OFF
-        - -DLLVM_INCLUDE_BENCHMARKS=OFF
-        - -DLLVM_ENABLE_DUMP=ON
-        - -DLLVM_TARGETS_TO_BUILD='X86'
-        - -DLLVM_DEFAULT_TARGET_TRIPLE=$[[ CHEF_TARGET_ARCHITECTURE ]]-uml-vali
-        - -DLLVM_ENABLE_LLD=ON
-        - -DCMAKE_TOOLCHAIN_FILE=$[[ PROJECT_PATH ]]/chef/vali.cmake
-      env:
-        VALICC: $[[ TOOLCHAIN_PREFIX ]]/usr/local
-        VALI_ARCH: $[[ CHEF_TARGET_ARCHITECTURE ]]
-        VALI_SDK_PATH: $[[ BUILD_INGREDIENTS_PREFIX ]]
-        VALI_RUNTIME_PATH: $[[ INSTALL_PREFIX ]]
-    - name: build llvm
+    - name: build
       type: build
-      depends: [config]
-      system: make
+      source-dir: llvm
+      system: cmake
       env:
-        VALICC: $[[ TOOLCHAIN_PREFIX ]]/usr/local
+        VALICC: $[[ TOOLCHAIN_PREFIX ]]
         VALI_SDK_PATH: $[[ BUILD_INGREDIENTS_PREFIX ]]
+      configure:
+        arguments:
+          - -G
+          - '"Unix Makefiles"'
+          - -DCMAKE_BUILD_TYPE=Release
+          - -DLLVM_INCLUDE_TESTS=OFF
+          - -DLLVM_INCLUDE_EXAMPLES=OFF
+          - -DLLVM_INCLUDE_BENCHMARKS=OFF
+          - -DLLVM_ENABLE_DUMP=ON
+          - -DLLVM_TARGETS_TO_BUILD='X86;AArch64'
+          - -DLLVM_DEFAULT_TARGET_TRIPLE=$[[ CHEF_TARGET_ARCHITECTURE ]]-uml-vali
+          - -DLLVM_ENABLE_LLD=ON
+          - -DCMAKE_C_FLAGS="--sysroot=$[[ BUILD_INGREDIENTS_PREFIX ]]"
+          - -DCMAKE_CXX_FLAGS="--sysroot=$[[ BUILD_INGREDIENTS_PREFIX ]]"
+          - -DCMAKE_ASM_FLAGS="--sysroot=$[[ BUILD_INGREDIENTS_PREFIX ]]"
+          - -DCMAKE_TOOLCHAIN_FILE=$[[ PROJECT_PATH ]]/chef/vali.cmake
+        env:
+          VALICC: $[[ TOOLCHAIN_PREFIX ]]
+          VALI_ARCH: $[[ CHEF_TARGET_ARCHITECTURE ]]
+          VALI_SDK_PATH: $[[ BUILD_INGREDIENTS_PREFIX ]]
+          VALI_RUNTIME_PATH: $[[ INSTALL_PREFIX ]]
 
 packs:
 - name: sdk-cpp
@@ -100,11 +105,15 @@ packs:
     against the MollenOS/Vali operating system.
   type: ingredient
   filters:
-    - bin/c++*
-    - bin/unwind*
-    - include/c++
-    - lib/c++*
-    - lib/unwind*
+  - bin/c++*
+  - bin/unwind*
+  - include/c++
+  - lib/c++*
+  - lib/unwind*
+  ingredient-options:
+    bin-paths: [/bin]
+    include-paths: [/include]
+    lib-paths: [/lib]
 - name: libllvm
   summary: LLVM library for Vali
   description: |
@@ -113,3 +122,7 @@ packs:
   filters:
     - include/llvm*
     - lib/LLVM*
+  ingredient-options:
+    bin-paths: [/bin]
+    include-paths: [/include]
+    lib-paths: [/lib]

@@ -55,3 +55,6 @@ $ x86_64-w64-mingw32-nm gnu-weak.o | grep weakfunc
 $ x86_64-w64-mingw32-nm gnu-weak2.o | grep weakfunc
 0000000000000000 T .weak.weakfunc.otherfunc
                  w weakfunc
+
+# Vali mode accepts duplicate weak symbols like MinGW mode.
+RUN: lld-link -lldvpe %S/Inputs/gnu-weak.o %S/Inputs/gnu-weak2.o -out:%t.exe

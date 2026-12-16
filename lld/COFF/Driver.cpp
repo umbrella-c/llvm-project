@@ -2313,9 +2313,12 @@ void LinkerDriver::linkerMain(ArrayRef<const char *> argsArr) {
       args.hasFlag(OPT_stdcall_fixup, OPT_stdcall_fixup_no,
                    config->mingw || config->vpe);
   config->warnStdcallFixup = !args.hasArg(OPT_stdcall_fixup);
+  // Vali uses the same weak symbol model as MinGW: C++ thread_local
+  // variables produce weak TLS init symbols in every translation unit.
   config->allowDuplicateWeak =
       args.hasFlag(OPT_lld_allow_duplicate_weak,
-                   OPT_lld_allow_duplicate_weak_no, config->mingw);
+                   OPT_lld_allow_duplicate_weak_no,
+                   config->mingw || config->vpe);
 
   if (args.hasFlag(OPT_inferasanlibs, OPT_inferasanlibs_no, false))
     Warn(ctx) << "ignoring '/inferasanlibs', this flag is not supported";

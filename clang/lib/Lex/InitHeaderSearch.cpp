@@ -238,6 +238,10 @@ bool InitHeaderSearch::ShouldAddDefaultIncludePaths(
   case llvm::Triple::ZOS:
     return false;
 
+  case llvm::Triple::Vali:
+    // Vali include paths are managed by the driver.
+    return false;
+
   case llvm::Triple::UnknownOS:
     if (triple.isWasm() || triple.isAppleMachO())
       return false;

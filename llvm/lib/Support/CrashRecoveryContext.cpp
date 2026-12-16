@@ -335,6 +335,42 @@ static void uninstallExceptionOrSignalHandlers() {
   }
 }
 
+#elif defined(LLVM_ON_VALI)
+
+// Vali implementation using C signal handlers.
+#include <signal.h>
+
+static const int Signals[] =
+    { SIGABRT, SIGFPE, SIGILL, SIGSEGV, SIGTRAP };
+static const unsigned NumSignals = std::size(Signals);
+static __sa_handler_t PrevActions[NumSignals];
+
+static void CrashRecoverySignalHandler(int Signal) {
+  const CrashRecoveryContextImpl *CRCI = CurrentContext;
+
+  if (!CRCI) {
+    CrashRecoveryContext::Disable();
+    raise(Signal);
+    return;
+  }
+
+  int RetCode = 128 + Signal;
+  if (Signal == SIGPIPE)
+    RetCode = -1;
+  const_cast<CrashRecoveryContextImpl *>(CRCI)->HandleCrash(RetCode, Signal);
+}
+
+static void
+installExceptionOrSignalHandlers(bool NeedsPOSIXUtilitySignalHandling) {
+  for (unsigned I = 0; I != NumSignals; ++I)
+    PrevActions[I] = signal(Signals[I], CrashRecoverySignalHandler);
+}
+
+static void uninstallExceptionOrSignalHandlers() {
+  for (unsigned I = 0; I != NumSignals; ++I)
+    signal(Signals[I], PrevActions[I]);
+}
+
 #else // !_WIN32
 
 // Generic POSIX implementation.

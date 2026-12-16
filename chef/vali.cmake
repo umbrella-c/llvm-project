@@ -40,6 +40,16 @@ set(CMAKE_AR "$ENV{VALICC}/bin/llvm-ar" CACHE FILEPATH "")
 set(CMAKE_RANLIB "$ENV{VALICC}/bin/llvm-ranlib" CACHE FILEPATH "")
 set(VERBOSE 1)
 
+# The Vali libc malloc.h defines ABORT as a macro, which collides with
+# identifiers used by LLVM (e.g. RuntimeLibcalls.inc). Pre-defining it to
+# itself makes malloc.h skip its definition while leaving the token intact.
+add_compile_options(-DABORT=ABORT)
+
+# lld-link treats the weak TLS initialization symbols emitted for C++
+# thread_local variables as duplicate definitions when they appear in
+# multiple objects of a static library.
+add_link_options(-Wl,/force:multiple)
+
 # We need to preserve any flags that were passed in by the user. However, we
 # can't append to CMAKE_C_FLAGS and friends directly, because toolchain files
 # will be re-invoked on each reconfigure and therefore need to be idempotent.

@@ -13,7 +13,7 @@
 #include "llvm/Support/WindowsError.h"
 #include <sstream>
 
-#if defined(LLVM_ON_UNIX)
+#if defined(LLVM_ON_UNIX) && !defined(LLVM_ON_VALI)
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -50,7 +50,7 @@ static DWORD getWindowsProtectionFlags(MemProt MP) {
 
 Expected<std::pair<ExecutorAddr, std::string>>
 ExecutorSharedMemoryMapperService::reserve(uint64_t Size) {
-#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__)) || defined(_WIN32)
+#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)) || defined(_WIN32)
 
 #if defined(LLVM_ON_UNIX)
 
@@ -139,7 +139,7 @@ ExecutorSharedMemoryMapperService::reserve(uint64_t Size) {
 
 Expected<ExecutorAddr> ExecutorSharedMemoryMapperService::initialize(
     ExecutorAddr Reservation, tpctypes::SharedMemoryFinalizeRequest &FR) {
-#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__)) || defined(_WIN32)
+#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)) || defined(_WIN32)
 
   ExecutorAddr MinAddr(~0ULL);
 
@@ -148,7 +148,7 @@ Expected<ExecutorAddr> ExecutorSharedMemoryMapperService::initialize(
     if (Segment.Addr < MinAddr)
       MinAddr = Segment.Addr;
 
-#if defined(LLVM_ON_UNIX)
+#if defined(LLVM_ON_UNIX) && !defined(LLVM_ON_VALI)
 
 #if defined(__MVS__)
       // TODO Is it possible to change the protection level?
@@ -233,7 +233,7 @@ Error ExecutorSharedMemoryMapperService::deinitialize(
 
 Error ExecutorSharedMemoryMapperService::release(
     const std::vector<ExecutorAddr> &Bases) {
-#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__)) || defined(_WIN32)
+#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)) || defined(_WIN32)
   Error Err = Error::success();
 
   for (auto Base : Bases) {
@@ -260,7 +260,7 @@ Error ExecutorSharedMemoryMapperService::release(
     if (Error E = deinitialize(AllocAddrs))
       Err = joinErrors(std::move(Err), std::move(E));
 
-#if defined(LLVM_ON_UNIX)
+#if defined(LLVM_ON_UNIX) && !defined(LLVM_ON_VALI)
 
 #if defined(__MVS__)
     (void)Size;

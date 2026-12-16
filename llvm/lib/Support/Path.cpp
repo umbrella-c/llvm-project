@@ -24,7 +24,7 @@
 #include "llvm/Support/Signals.h"
 #include <cctype>
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if !defined(_MSC_VER) && !defined(__MINGW32__) && !defined(LLVM_ON_VALI)
 #include <unistd.h>
 #else
 #include <io.h>
@@ -1255,6 +1255,9 @@ Error readNativeFileToEOF(file_t FileHandle, SmallVectorImpl<char> &Buffer,
 #endif
 #if defined(_WIN32)
 #include "Windows/Path.inc"
+#endif
+#if defined(LLVM_ON_VALI)
+#include "Vali/Path.inc"
 #endif
 
 namespace llvm {

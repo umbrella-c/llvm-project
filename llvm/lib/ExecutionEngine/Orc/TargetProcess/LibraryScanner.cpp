@@ -25,10 +25,20 @@
 #include "llvm/TargetParser/Host.h"
 #include "llvm/TargetParser/Triple.h"
 
-#ifdef LLVM_ON_UNIX
+#if defined(LLVM_ON_UNIX) && !defined(LLVM_ON_VALI)
 #include <sys/stat.h>
 #include <unistd.h>
 #endif // LLVM_ON_UNIX
+
+#if defined(LLVM_ON_VALI)
+#include <io.h>
+extern "C" {
+#include <sys/stat.h>
+}
+#ifndef S_ISLNK
+#define S_ISLNK(mode) (((mode) & S_IFLNK) != 0)
+#endif
+#endif
 
 #ifdef __APPLE__
 #include <sys/stat.h>
@@ -243,6 +253,8 @@ bool DylibPathValidator::isSharedLibrary(StringRef Path) const {
 #else
       (MagicCode == file_magic::elf_shared_object);
 #endif
+#elif defined(LLVM_ON_VALI)
+      (MagicCode == file_magic::pecoff_executable);
 #else
 #error "Unsupported platform."
 #endif
@@ -321,7 +333,7 @@ DylibResolverImpl::tryWithExtensions(StringRef LibStem) const {
 #if defined(__APPLE__)
   Candidates.emplace_back(LibStem);
   Candidates.back() += ".dylib";
-#elif defined(_WIN32)
+#elif defined(_WIN32) || defined(LLVM_ON_VALI)
   Candidates.emplace_back(LibStem);
   Candidates.back() += ".dll";
 #else
@@ -341,7 +353,7 @@ DylibResolverImpl::tryWithExtensions(StringRef LibStem) const {
 
 #if defined(__APPLE__)
     WithPrefix += ".dylib";
-#elif defined(_WIN32)
+#elif defined(_WIN32) || defined(LLVM_ON_VALI)
     WithPrefix += ".dll";
 #else
     WithPrefix += ".so";
@@ -418,7 +430,7 @@ DylibResolverImpl::resolve(StringRef LibStem, bool VariateLibStem) const {
   return std::nullopt;
 }
 
-#ifndef _WIN32
+#if !defined(_WIN32) || defined(LLVM_ON_VALI)
 mode_t PathResolver::lstatCached(StringRef Path) {
   // If already cached - retun cached result
   if (auto Cache = LibPathCache->read_lstat(Path))
@@ -542,7 +554,7 @@ std::optional<std::string> PathResolver::realpathCached(StringRef Path,
 
   StringRef Separator(sys::path::get_separator());
   SmallString<256> Resolved(Separator);
-#ifndef _WIN32
+#if !defined(_WIN32) || defined(LLVM_ON_VALI)
   SmallVector<StringRef, 16> Components;
 
   if (isRelative) {

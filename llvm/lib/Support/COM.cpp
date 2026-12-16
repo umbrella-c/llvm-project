@@ -19,4 +19,6 @@
 #include "Unix/COM.inc"
 #elif defined(_WIN32)
 #include "Windows/COM.inc"
+#elif defined(LLVM_ON_VALI)
+#include "Vali/COM.inc"
 #endif

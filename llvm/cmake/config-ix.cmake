@@ -132,7 +132,7 @@ if("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
 endif()
 
 # library checks
-if(NOT WIN32)
+if(NOT WIN32 AND NOT VALI)
   check_library_exists(pthread pthread_create "" HAVE_LIBPTHREAD)
   if (HAVE_LIBPTHREAD)
     check_library_exists(pthread pthread_rwlock_init "" HAVE_PTHREAD_RWLOCK_INIT)
@@ -295,8 +295,8 @@ endif()
 # Don't look for these libraries if we're using MSan, since uninstrumented third
 # party code may call MSan interceptors like strlen, leading to false positives.
 if(NOT LLVM_USE_SANITIZER MATCHES "Memory.*")
-  # Don't look for these libraries on Windows.
-  if (NOT WIN32)
+  # Don't look for these libraries on Windows or Vali.
+  if (NOT WIN32 AND NOT VALI)
     # Skip libedit if using ASan as it contains memory leaks.
     if (LLVM_ENABLE_LIBEDIT AND NOT LLVM_USE_SANITIZER MATCHES ".*Address.*")
       if(LLVM_ENABLE_LIBEDIT STREQUAL FORCE_ON)
@@ -621,8 +621,10 @@ else ()
   endif ()
 endif ()
 
-if( MSVC )
+if( MSVC OR VALI )
   set(SHLIBEXT ".lib")
+endif()
+if( MSVC )
   set(stricmp "_stricmp")
   set(strdup "_strdup")
 
@@ -643,7 +645,7 @@ endif( MSVC )
 
 if( LLVM_ENABLE_THREADS )
   # Check if threading primitives aren't supported on this platform
-  if( NOT HAVE_PTHREAD_H AND NOT WIN32 )
+  if( NOT HAVE_PTHREAD_H AND NOT WIN32 AND NOT VALI )
     set(LLVM_ENABLE_THREADS 0)
   endif()
 endif()

@@ -20,9 +20,9 @@
 #include "llvm/Support/Compiler.h"
 #include <optional>
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) || defined(LLVM_ON_VALI)
 // MSVC's call_once implementation worked since VS 2015, which is the minimum
-// supported version as of this writing.
+// supported version as of this writing. Vali provides C11 call_once.
 #define LLVM_THREADING_USE_STD_CALL_ONCE 1
 #elif defined(LLVM_ON_UNIX) &&                                                 \
     (defined(_LIBCPP_VERSION) ||                                               \

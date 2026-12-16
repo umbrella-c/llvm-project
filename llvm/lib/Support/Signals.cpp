@@ -363,3 +363,6 @@ static bool printMarkupStackTrace(StringRef Argv0, void **StackTrace, int Depth,
 #ifdef _WIN32
 #include "Windows/Signals.inc"
 #endif
+#ifdef LLVM_ON_VALI
+#include "Vali/Signals.inc"
+#endif

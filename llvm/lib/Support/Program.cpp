@@ -103,3 +103,6 @@ void sys::printArg(raw_ostream &OS, StringRef Arg, bool Quote) {
 #ifdef _WIN32
 #include "Windows/Program.inc"
 #endif
+#ifdef LLVM_ON_VALI
+#include "Vali/Program.inc"
+#endif

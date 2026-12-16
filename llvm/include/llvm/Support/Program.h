@@ -23,6 +23,10 @@
 #include <optional>
 #include <system_error>
 
+#if defined(LLVM_ON_VALI)
+#include <os/types/process.h>
+#endif
+
 namespace llvm {
 class BitVector;
 namespace sys {
@@ -31,13 +35,16 @@ namespace sys {
 // a colon on Unix or a semicolon on Windows.
 #if defined(LLVM_ON_UNIX)
 const char EnvPathSeparator = ':';
-#elif defined(_WIN32)
+#elif defined(_WIN32) || defined(LLVM_ON_VALI)
 const char EnvPathSeparator = ';';
 #endif
 
 #if defined(_WIN32)
 typedef unsigned long procid_t; // Must match the type of DWORD on Windows.
 typedef void *process_t;        // Must match the type of HANDLE on Windows.
+#elif defined(LLVM_ON_VALI)
+typedef uuid_t procid_t;
+typedef procid_t process_t;
 #else
 using procid_t = ::pid_t;
 using process_t = procid_t;
@@ -242,6 +249,11 @@ LLVM_ABI void printArg(llvm::raw_ostream &OS, StringRef Arg, bool Quote);
 /// Windows.
 LLVM_ABI ErrorOr<std::wstring>
 flattenWindowsCommandLine(ArrayRef<StringRef> Args);
+#elif defined(LLVM_ON_VALI)
+/// Given a list of command line arguments, quote and escape them as necessary
+/// to build a single flat command line appropriate for spawning a process on
+/// Vali.
+LLVM_ABI ErrorOr<std::string> flattenArgs(ArrayRef<StringRef> Args);
 #endif
 } // namespace sys
 } // namespace llvm

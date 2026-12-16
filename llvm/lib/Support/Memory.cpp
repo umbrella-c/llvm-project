@@ -25,6 +25,9 @@
 #ifdef _WIN32
 #include "Windows/Memory.inc"
 #endif
+#ifdef LLVM_ON_VALI
+#include "Vali/Memory.inc"
+#endif
 
 #ifndef NDEBUG
 

@@ -28,7 +28,7 @@
 #include <limits>
 #include <optional>
 
-#if HAVE_UNISTD_H
+#if HAVE_UNISTD_H && !defined(LLVM_ON_VALI)
 #include <unistd.h>
 #endif
 

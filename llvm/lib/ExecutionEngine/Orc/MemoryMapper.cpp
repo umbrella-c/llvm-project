@@ -13,7 +13,7 @@
 #include "llvm/Support/MSVCErrorWorkarounds.h"
 #include "llvm/Support/WindowsError.h"
 
-#if defined(LLVM_ON_UNIX) && !defined(__ANDROID__)
+#if defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)
 #include <fcntl.h>
 #include <sys/mman.h>
 #if defined(__MVS__)
@@ -198,14 +198,14 @@ InProcessMemoryMapper::~InProcessMemoryMapper() {
 SharedMemoryMapper::SharedMemoryMapper(ExecutorProcessControl &EPC,
                                        SymbolAddrs SAs, size_t PageSize)
     : EPC(EPC), SAs(SAs), PageSize(PageSize) {
-#if (!defined(LLVM_ON_UNIX) || defined(__ANDROID__)) && !defined(_WIN32)
+#if (!defined(LLVM_ON_UNIX) || defined(__ANDROID__) || defined(LLVM_ON_VALI)) && !defined(_WIN32)
   llvm_unreachable("SharedMemoryMapper is not supported on this platform yet");
 #endif
 }
 
 Expected<std::unique_ptr<SharedMemoryMapper>>
 SharedMemoryMapper::Create(ExecutorProcessControl &EPC, SymbolAddrs SAs) {
-#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__)) || defined(_WIN32)
+#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)) || defined(_WIN32)
   auto PageSize = sys::Process::getPageSize();
   if (!PageSize)
     return PageSize.takeError();
@@ -220,7 +220,7 @@ SharedMemoryMapper::Create(ExecutorProcessControl &EPC, SymbolAddrs SAs) {
 
 void SharedMemoryMapper::reserve(size_t NumBytes,
                                  OnReservedFunction OnReserved) {
-#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__)) || defined(_WIN32)
+#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)) || defined(_WIN32)
 
   int SharedMemoryId = -1;
   EPC.callSPSWrapperAsync<
@@ -243,7 +243,7 @@ void SharedMemoryMapper::reserve(size_t NumBytes,
 
         void *LocalAddr = nullptr;
 
-#if defined(LLVM_ON_UNIX)
+#if defined(LLVM_ON_UNIX) && !defined(LLVM_ON_VALI)
 
 #if defined(__MVS__)
         ArrayRef<uint8_t> Data(
@@ -390,7 +390,7 @@ void SharedMemoryMapper::deinitialize(
 
 void SharedMemoryMapper::release(ArrayRef<ExecutorAddr> Bases,
                                  OnReleasedFunction OnReleased) {
-#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__)) || defined(_WIN32)
+#if (defined(LLVM_ON_UNIX) && !defined(__ANDROID__) && !defined(LLVM_ON_VALI)) || defined(_WIN32)
   Error Err = Error::success();
 
   {
@@ -398,7 +398,7 @@ void SharedMemoryMapper::release(ArrayRef<ExecutorAddr> Bases,
 
     for (auto Base : Bases) {
 
-#if defined(LLVM_ON_UNIX)
+#if defined(LLVM_ON_UNIX) && !defined(LLVM_ON_VALI)
 
 #if defined(__MVS__)
       if (shmdt(Reservations[Base].LocalAddr) < 0 ||

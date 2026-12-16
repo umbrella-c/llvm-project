@@ -28,7 +28,7 @@
 #include "llvm/TextAPI/Utils.h"
 #include <cstdlib>
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if !defined(_MSC_VER) && !defined(__MINGW32__) && !defined(LLVM_ON_VALI)
 #include <unistd.h>
 #endif
 
@@ -110,7 +110,7 @@ static void reportWarning(Twine Message) {
 /// Get what the symlink points to.
 /// This is a no-op on windows as it references POSIX level apis.
 static void read_link(const Twine &Path, SmallVectorImpl<char> &Output) {
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if !defined(_MSC_VER) && !defined(__MINGW32__) && !defined(LLVM_ON_VALI)
   Output.clear();
   if (Path.isTriviallyEmpty())
     return;
@@ -124,7 +124,7 @@ static void read_link(const Twine &Path, SmallVectorImpl<char> &Output) {
   Result.resize_for_overwrite(Len);
   Output.swap(Result);
 #else
-  reportError("unable to read symlink on windows: " + Path);
+  reportError("unable to read symlink on this platform: " + Path);
 #endif
 }
 

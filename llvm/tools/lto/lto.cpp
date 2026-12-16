@@ -747,3 +747,9 @@ extern const char *const *lto_runtime_lib_symbols_list(size_t *size) {
   *size = RuntimeLibcallSymbols.size();
   return RuntimeLibcallSymbols.data();
 }
+
+#ifdef LLVM_ON_VALI
+extern "C" void dllmain(int action) {
+  (void)action;
+}
+#endif

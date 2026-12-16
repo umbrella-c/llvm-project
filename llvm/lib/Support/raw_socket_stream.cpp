@@ -17,10 +17,12 @@
 #include "llvm/Support/FileSystem.h"
 
 #include <atomic>
-#include <fcntl.h>
 #include <functional>
 
-#ifndef _WIN32
+#if defined(LLVM_ON_VALI)
+#include <io.h>
+#elif !defined(_WIN32)
+#include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -39,7 +41,71 @@
 #include <unistd.h>
 #endif
 
+
+#ifdef LLVM_ON_VALI
+
 using namespace llvm;
+
+ListeningSocket::ListeningSocket(int SocketFD, StringRef SocketPath,
+                                 int PipeFD[2])
+    : FD(SocketFD), SocketPath(SocketPath), PipeFD{PipeFD[0], PipeFD[1]} {}
+
+ListeningSocket::ListeningSocket(ListeningSocket &&LS)
+    : FD(LS.FD.load()), SocketPath(LS.SocketPath),
+      PipeFD{LS.PipeFD[0], LS.PipeFD[1]} {
+  LS.FD = -1;
+  LS.SocketPath.clear();
+  LS.PipeFD[0] = -1;
+  LS.PipeFD[1] = -1;
+}
+
+Expected<ListeningSocket> ListeningSocket::createUnix(StringRef SocketPath,
+                                                      int MaxBacklog) {
+  return llvm::make_error<StringError>(
+      std::make_error_code(std::errc::not_supported),
+      "UNIX sockets are not supported on Vali");
+}
+
+Expected<std::unique_ptr<raw_socket_stream>>
+ListeningSocket::accept(const std::chrono::milliseconds &Timeout) {
+  return llvm::make_error<StringError>(
+      std::make_error_code(std::errc::not_supported),
+      "UNIX sockets are not supported on Vali");
+}
+
+void ListeningSocket::shutdown() {
+  int ObservedFD = FD.exchange(-1);
+  if (ObservedFD != -1)
+    ::close(ObservedFD);
+}
+
+ListeningSocket::~ListeningSocket() {
+  shutdown();
+  if (PipeFD[0] != -1)
+    ::close(PipeFD[0]);
+  if (PipeFD[1] != -1)
+    ::close(PipeFD[1]);
+}
+
+raw_socket_stream::raw_socket_stream(int SocketFD)
+    : raw_fd_stream(SocketFD, true) {}
+
+raw_socket_stream::~raw_socket_stream() = default;
+
+Expected<std::unique_ptr<raw_socket_stream>>
+raw_socket_stream::createConnectedUnix(StringRef SocketPath) {
+  return llvm::make_error<StringError>(
+      std::make_error_code(std::errc::not_supported),
+      "UNIX sockets are not supported on Vali");
+}
+
+ssize_t raw_socket_stream::read(char *Ptr, size_t Size,
+                                const std::chrono::milliseconds &Timeout) {
+  return raw_fd_stream::read(Ptr, Size);
+}
+
+#else
+
 
 #ifdef _WIN32
 WSABalancer::WSABalancer() {
@@ -370,3 +436,5 @@ ssize_t raw_socket_stream::read(char *Ptr, size_t Size,
   }
   return raw_fd_stream::read(Ptr, Size);
 }
+
+#endif // LLVM_ON_VALI

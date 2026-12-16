@@ -20,6 +20,8 @@
 #include "llvm/Support/TimeProfiler.h"
 #if LLVM_ON_UNIX
 #include <unistd.h>
+#elif defined(LLVM_ON_VALI)
+#include <io.h>
 #endif
 #include <thread>
 

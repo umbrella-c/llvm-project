@@ -18,7 +18,7 @@
 #include "llvm/Support/Windows/WindowsSupport.h"
 #endif
 
-#if defined(HAVE_UNISTD_H)
+#if defined(HAVE_UNISTD_H) && !defined(LLVM_ON_VALI)
 #include <unistd.h>
 #else
 #ifndef STDIN_FILENO

@@ -17,7 +17,7 @@
 #include "llvm/Support/TimeProfiler.h"
 #include <system_error>
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if !defined(_MSC_VER) && !defined(__MINGW32__) && !defined(LLVM_ON_VALI)
 #include <unistd.h>
 #else
 #include <io.h>

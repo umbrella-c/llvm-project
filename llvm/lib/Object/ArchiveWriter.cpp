@@ -39,7 +39,7 @@
 #include <cerrno>
 #include <map>
 
-#if !defined(_MSC_VER) && !defined(__MINGW32__)
+#if !defined(_MSC_VER) && !defined(__MINGW32__) && !defined(LLVM_ON_VALI)
 #include <unistd.h>
 #else
 #include <io.h>

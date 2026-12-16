@@ -2399,3 +2399,9 @@ std::vector<int> lto::generateModulesOrdering(ArrayRef<BitcodeModule *> R) {
   });
   return ModulesOrdering;
 }
+
+#ifdef LLVM_ON_VALI
+extern "C" void dllmain(int action) {
+  (void)action;
+}
+#endif

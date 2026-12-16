@@ -38,6 +38,9 @@
 # include <io.h>
 # include <fcntl.h>
 #endif
+#if defined(LLVM_ON_VALI)
+# include <io.h>
+#endif
 
 using namespace llvm;
 

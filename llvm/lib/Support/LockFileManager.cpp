@@ -33,6 +33,9 @@
 #if LLVM_ON_UNIX
 #include <unistd.h>
 #endif
+#if LLVM_ON_VALI
+#include <io.h>
+#endif
 
 #if defined(__APPLE__) && defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) && (__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ > 1050)
 #define USE_OSX_GETHOSTUUID 1

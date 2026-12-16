@@ -34,6 +34,7 @@ add_llvm_component_library(LLVMTargetParser
 
   ADDITIONAL_HEADER_DIRS
   Unix
+  Vali
   Windows
 
   LINK_LIBS

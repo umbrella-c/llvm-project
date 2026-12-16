@@ -26,7 +26,7 @@
 //===----------------------------------------------------------------------===//
 
 #if LLVM_ENABLE_THREADS == 0 ||                                                \
-    (!defined(_WIN32) && !defined(HAVE_PTHREAD_H))
+    (!defined(_WIN32) && !defined(LLVM_ON_VALI) && !defined(HAVE_PTHREAD_H))
 
 using namespace llvm;
 
@@ -58,6 +58,9 @@ static int computeHostNumHardwareThreads();
 #endif
 #ifdef _WIN32
 #include "Windows/Threading.inc"
+#endif
+#ifdef LLVM_ON_VALI
+#include "Vali/Threading.inc"
 #endif
 
 using namespace llvm;

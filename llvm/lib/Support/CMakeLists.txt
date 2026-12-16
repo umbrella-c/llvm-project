@@ -323,6 +323,7 @@ add_llvm_component_library(LLVMSupport
 
   ADDITIONAL_HEADER_DIRS
   Unix
+  Vali
   Windows
   ${LLVM_MAIN_INCLUDE_DIR}/llvm/ADT
   ${LLVM_MAIN_INCLUDE_DIR}/llvm/Support

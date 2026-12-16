@@ -32,7 +32,7 @@ static inline struct tm getStructTM(TimePoint<> TP) {
   assert(LT);
   (void)LT;
 #endif
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(LLVM_ON_VALI)
   int Error = ::localtime_s(&Storage, &OurTime);
   assert(!Error);
   (void)Error;
@@ -54,6 +54,11 @@ static inline struct tm getStructTMUtc(UtcTime<> TP) {
   int Error = ::gmtime_s(&Storage, &OurTime);
   assert(!Error);
   (void)Error;
+#endif
+#if defined(LLVM_ON_VALI)
+  struct tm *UT = ::gmtime(&OurTime);
+  assert(UT);
+  Storage = *UT;
 #endif
 
   return Storage;

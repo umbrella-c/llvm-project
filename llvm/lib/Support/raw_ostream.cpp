@@ -28,13 +28,23 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
+#if defined(LLVM_ON_VALI)
+extern "C" {
+#endif
 #include <sys/stat.h>
+#if defined(LLVM_ON_VALI)
+}
+#endif
 
 // <fcntl.h> may provide O_BINARY.
+#if !defined(LLVM_ON_VALI)
 # include <fcntl.h>
+#endif
 
-#if defined(HAVE_UNISTD_H)
+#if defined(HAVE_UNISTD_H) && !defined(LLVM_ON_VALI)
 # include <unistd.h>
+#elif defined(LLVM_ON_VALI)
+# include <io.h>
 #endif
 
 #if defined(__CYGWIN__)
@@ -794,8 +804,8 @@ void raw_fd_ostream::close() {
 uint64_t raw_fd_ostream::seek(uint64_t off) {
   assert(SupportsSeeking && "Stream does not support seeking!");
   flush();
-#ifdef _WIN32
-  pos = ::_lseeki64(FD, off, SEEK_SET);
+#if defined(_WIN32) || defined(LLVM_ON_VALI)
+  pos = ::lseeki64(FD, off, SEEK_SET);
 #else
   pos = ::lseek(FD, off, SEEK_SET);
 #endif
@@ -826,6 +836,11 @@ size_t raw_fd_ostream::preferred_buffer_size() const {
   // The buffer size on z/OS is defined with macro BUFSIZ, which can be
   // retrieved by invoking function raw_ostream::preferred_buffer_size().
   return raw_ostream::preferred_buffer_size();
+#elif defined(LLVM_ON_VALI)
+  assert(FD >= 0 && "File not yet open!");
+  if (is_displayed())
+    return 0;
+  return BUFSIZ;
 #else
   assert(FD >= 0 && "File not yet open!");
   struct stat statbuf;
